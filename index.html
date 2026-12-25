@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SYLVA">
+  <meta name="theme-color" content="#2B2118">
+  <title>SYLVA — Métiers de la Forêt</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="pwa_icon_180.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="pwa_icon_512.png">
+  <link rel="stylesheet" href="sylva-mobile.css">
+</head>
+<body>
+  <div id="sylva-root">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <!-- Écran de chargement artisanal SYLVA -->
+    <div id="sylva-loader">
+      <div class="sylva-card">
+        <img class="sylva-emblem" src="pwa_icon_512.png" alt="SYLVA">
+        <h1>SYLVA</h1>
+        <p class="sylva-subtitle">MÉTIERS DE LA FORÊT</p>
+        <div class="sylva-progress-track">
+          <div id="sylva-progress-fill"></div>
+        </div>
+        <div id="sylva-progress-label">Préparation de la clairière… 0%</div>
+      </div>
+    </div>
+
+    <!-- Bandeau discret iOS Safari pour ajout à l'écran d'accueil -->
+    <div id="sylva-ios-banner" class="hidden" role="status">
+      <span>Ajouter à l'écran d'accueil pour jouer en plein écran</span>
+      <button id="sylva-ios-close" type="button" aria-label="Fermer">OK</button>
+    </div>
+
+    <!-- Alerte récupération contexte graphique -->
+    <div id="sylva-context-lost" class="hidden">
+      <div class="sylva-card">
+        <h2>Contexte graphique interrompu</h2>
+        <p>Rechargez la page pour reprendre votre session SYLVA.</p>
+        <button id="sylva-reload-btn" type="button">Recharger</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="Build/sylva-web-build-v3.loader.js"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById("unity-canvas");
+      var loader = document.getElementById("sylva-loader");
+      var fill = document.getElementById("sylva-progress-fill");
+      var label = document.getElementById("sylva-progress-label");
+      var contextLostBanner = document.getElementById("sylva-context-lost");
+      var reloadBtn = document.getElementById("sylva-reload-btn");
+      var iosBanner = document.getElementById("sylva-ios-banner");
+      var iosClose = document.getElementById("sylva-ios-close");
+
+      // Miroir IndexedDB non bloquant pour compléter localStorage (hors iframe)
+      window.SylvaStorageBridge = {
+        dbName: "sylva_db_v1",
+        storeName: "saves",
+        _open: function (cb) {
+          try {
+            if (!window.indexedDB) return;
+            var req = window.indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = function () {
+              var db = req.result;
+              if (!db.objectStoreNames.contains("saves")) {
+                db.createObjectStore("saves");
+              }
+            };
+            req.onsuccess = function () { cb(req.result); };
+          } catch (e) {}
+        },
+        mirrorToIndexedDB: function (key, value) {
+          this._open(function (db) {
+            try {
+              var tx = db.transaction("saves", "readwrite");
+              tx.objectStore("saves").put(value, key);
+            } catch (e) {}
+          });
+        },
+        deleteFromIndexedDB: function (key) {
+          this._open(function (db) {
+            try {
+              var tx = db.transaction("saves", "readwrite");
+              tx.objectStore("saves").delete(key);
+            } catch (e) {}
+          });
+        }
+      };
+
+      // Déblocage explicite AudioContext sur iOS Safari dès le 1er geste
+      window.sylvaUnlockAudio = function () {
+        try {
+          if (typeof WEBAudio !== "undefined" && WEBAudio.audioContext && WEBAudio.audioContext.state === "suspended") {
+            WEBAudio.audioContext.resume().catch(function () {});
+          }
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx && !window.__sylvaUnlockedCtx) {
+            var tmp = new Ctx();
+            if (tmp.state === "suspended") tmp.resume().catch(function () {});
+            window.__sylvaUnlockedCtx = tmp;
+          }
+        } catch (e) {}
+      };
+      ["touchstart", "touchend", "click", "keydown"].forEach(function (evt) {
+        window.addEventListener(evt, window.sylvaUnlockAudio, { passive: true });
+      });
+
+      // Bandeau PWA discret uniquement sur Safari iOS non installé
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (isIOS && !isStandalone) {
+        try {
+          if (!localStorage.getItem("sylva_ios_banner_dismissed")) {
+            iosBanner.classList.remove("hidden");
+          }
+        } catch (e) {}
+      }
+      iosClose.addEventListener("click", function () {
+        iosBanner.classList.add("hidden");
+        try { localStorage.setItem("sylva_ios_banner_dismissed", "1"); } catch (e) {}
+      });
+      reloadBtn.addEventListener("click", function () { window.location.reload(); });
+
+      canvas.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        contextLostBanner.classList.remove("hidden");
+      });
+
+      function resizeCanvas() {
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+      }
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", function () { setTimeout(resizeCanvas, 120); });
+      resizeCanvas();
+
+      var config = {
+        dataUrl: "Build/sylva-web-build-v3.data.unityweb",
+        frameworkUrl: "Build/sylva-web-build-v3.framework.js.unityweb",
+        codeUrl: "Build/sylva-web-build-v3.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "SylvaStudio",
+        productName: "SYLVA",
+        productVersion: "0.2.0-quality",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      };
+
+      createUnityInstance(canvas, config, function (progress) {
+        var pct = Math.round(progress * 100);
+        fill.style.width = pct + "%";
+        label.textContent = "Préparation de la clairière… " + pct + "%";
+      }).then(function (unityInstance) {
+        window.sylvaUnityInstance = unityInstance;
+        loader.classList.add("fade-out");
+        setTimeout(function () { loader.style.display = "none"; }, 350);
+      }).catch(function (message) {
+        label.textContent = "Erreur de chargement : " + message;
+      });
+    })();
+  </script>
+</body>
+</html>

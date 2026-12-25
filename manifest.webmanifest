@@ -1,0 +1,23 @@
+{
+  "name": "SYLVA : Métiers de la Forêt",
+  "short_name": "SYLVA",
+  "description": "Simulation artisanale de bûcheronnage, transport grumier, scierie et construction de chalets en 3D isométrique.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2B2118",
+  "theme_color": "#2B2118",
+  "icons": [
+    {
+      "src": "pwa_icon_180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "pwa_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

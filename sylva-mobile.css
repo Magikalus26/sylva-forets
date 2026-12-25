@@ -1,0 +1,153 @@
+:root {
+  --slate-bg: #161916;
+  --slate-card: rgba(24, 28, 24, 0.94);
+  --brass: #C8A055;
+  --amber: #D98A2B;
+  --parchment: #F3EFE6;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--slate-bg);
+  color: var(--parchment);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#sylva-root {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#unity-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: block;
+  background: var(--slate-bg);
+  touch-action: none;
+}
+
+#sylva-loader,
+#sylva-context-lost {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 35%, #232923 0%, #121512 100%);
+  transition: opacity 0.32s ease;
+}
+
+#sylva-loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sylva-card {
+  width: min(370px, 92vw);
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--slate-card);
+  border: 1.5px solid var(--brass);
+  border-radius: 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
+}
+
+.sylva-emblem {
+  width: 82px;
+  height: 82px;
+  border-radius: 16px;
+  border: 1.5px solid var(--brass);
+  margin-bottom: 12px;
+}
+
+.sylva-card h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 36px;
+  letter-spacing: 0.16em;
+  color: var(--parchment);
+}
+
+.sylva-subtitle {
+  margin: 4px 0 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--amber);
+}
+
+.sylva-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #0F120F;
+  border: 1px solid rgba(200, 160, 85, 0.55);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+#sylva-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #B87422 0%, var(--amber) 100%);
+  transition: width 0.15s ease-out;
+}
+
+#sylva-progress-label {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--parchment);
+  opacity: 0.88;
+}
+
+#sylva-ios-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 92vw;
+  padding: 8px 14px;
+  font-size: 12px;
+  background: rgba(22, 26, 22, 0.94);
+  border: 1px solid var(--brass);
+  border-radius: 99px;
+  color: var(--parchment);
+}
+
+#sylva-ios-banner button,
+#sylva-reload-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 99px;
+  background: var(--amber);
+  color: #161916;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
